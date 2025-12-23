@@ -1,0 +1,48 @@
+package servletPrograms;
+
+import java.io.IOException;
+
+import Beans.UserBean;
+import DAO.UserDAO;
+import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.annotation.WebServlet;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+@SuppressWarnings("serial")
+@WebServlet("/admin")
+public class AdminLogin extends HttpServlet
+{
+	@Override
+	protected void doPost(HttpServletRequest req,HttpServletResponse res) throws ServletException,IOException
+	{
+		System.out.println("hello");
+		UserBean ub=new UserDAO().userValid(req.getParameter("uname"), req.getParameter("pword"));
+		if(ub==null)
+		{
+			req.setAttribute("msg","UserName/PassWord is wrong");
+			RequestDispatcher rd = req.getRequestDispatcher("Home.jsp");
+			rd.forward(req, res);
+		
+		}
+		
+		else
+		{
+			HttpSession ht = req.getSession();
+			ht.setAttribute("ubean",ub);
+			req.setAttribute("msg","welcome user :");
+			RequestDispatcher rd = req.getRequestDispatcher("AdminLoginSuccess.jsp");
+			rd.forward(req, res);
+		}
+		
+	}
+	
+	@Override
+	protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+		
+		doPost(req, resp);
+	}
+
+}
